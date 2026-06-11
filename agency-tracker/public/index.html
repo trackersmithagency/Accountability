@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agency Activity Tracker</title>
+<style>
+:root{
+  --bg:#f4f6fa; --card:#fff; --ink:#1a2233; --muted:#6b7487; --line:#e3e8f0;
+  --blue:#2563eb; --blue-soft:#eff4ff; --navy:#101a33; --green:#16a34a; --green-soft:#ecfdf3;
+  --amber:#d97706; --amber-soft:#fffbeb; --red:#dc2626; --red-soft:#fef2f2;
+  --gold:#b45309; --gold-soft:#fef3c7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:17px}
+header .who{font-size:12px;color:#9fb0d6;text-align:right}
+header .who b{color:#fff}
+nav{display:flex;gap:2px;background:#fff;border-bottom:1px solid var(--line);padding:0 12px;overflow-x:auto}
+nav button{border:0;background:none;padding:12px 13px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap}
+nav button.active{color:var(--blue);border-bottom-color:var(--blue)}
+main{max-width:1180px;margin:0 auto;padding:18px 14px 70px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+.card h2{font-size:15px;margin-bottom:10px}
+.card h3{font-size:13.5px;margin:14px 0 8px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:8px 0 3px}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #bfd3ff;border-color:var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1;min-width:130px}
+button.btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer}
+button.btn:hover{filter:brightness(1.08)}
+button.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.btn.green{background:#25D366}
+button.btn.danger{background:var(--red)}
+button.btn.small{padding:5px 10px;font-size:12px}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700}
+.chip.on{background:var(--green-soft);color:var(--green)}
+.chip.close{background:var(--amber-soft);color:var(--amber)}
+.chip.off{background:var(--red-soft);color:var(--red)}
+.chip.neutral{background:var(--blue-soft);color:var(--blue)}
+.chip.gold{background:var(--gold-soft);color:var(--gold)}
+.bar{height:7px;background:#eceff5;border-radius:99px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--blue)}
+.metricline{margin-bottom:9px}
+.metricline .top{display:flex;justify-content:space-between;font-size:12px}
+.muted{color:var(--muted)}
+.big{font-size:22px;font-weight:800}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--blue-soft);border-radius:10px;padding:12px}
+.stat .lbl{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.badge-tile{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+.badge-tile.locked{opacity:.4;filter:grayscale(1)}
+.badge-tile .ic{font-size:26px}
+.badge-tile .nm{font-weight:700;font-size:13px}
+.badge-tile .ds{font-size:11.5px;color:var(--muted)}
+.medal{font-size:18px}
+.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
+.toast.show{opacity:1}
+.section-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:16px 0 8px}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pill-input{display:flex;gap:6px;margin-bottom:6px}
+/* level ladder */
+.ladder{display:flex;flex-direction:column-reverse;gap:5px}
+.rung{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);font-size:13px}
+.rung .lv{font-weight:800;width:36px}
+.rung.current{background:var(--blue);color:#fff;border-color:var(--blue)}
+.rung.next{background:var(--gold-soft);border-color:#f0d48a}
+.rung.done{background:var(--green-soft);border-color:#bfe8cd}
+/* month boxes */
+.mbox{display:inline-block;min-width:86px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin:3px;font-size:12px;text-align:center}
+.mbox.hit{background:var(--green-soft);border-color:#bfe8cd}
+.mbox.sling{background:var(--gold-soft);border-color:#f0d48a}
+.mbox b{display:block;font-size:13px}
+/* feed */
+.feed-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:13px}
+.feed-item:last-child{border-bottom:0}
+/* login */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--navy)}
+.login-box{background:#fff;border-radius:14px;padding:34px;width:360px;max-width:92vw}
+.login-box h1{font-size:20px;margin-bottom:4px}
+.login-box .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(10,16,35,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:14px;padding:26px;max-width:480px;width:100%;text-align:center}
+.modal .icb{font-size:46px}
+.modal h2{margin:8px 0 6px}
+.hidden{display:none}
+@media(max-width:640px){ main{padding:12px 8px 70px} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ================= API ================= */
+async function api(method, url, body){
+  const r = await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error||('Request failed ('+r.status+')'));
+  return j;
+}
+const GET=u=>api('GET',u), POST=(u,b)=>api('POST',u,b), PUT=(u,b)=>api('PUT',u,b), PATCH=(u,b)=>api('PATCH',u,b), DEL=u=>api('DELETE',u);
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+(+n||0).toLocaleString();
+const fmt=(n,m)=>m?money(n):(+n||0).toLocaleString();
+const wa=text=>'https://wa.me/?text='+encodeURIComponent(text);
+
+/* ================= METRICS (mirror of server) ================= */
+const PROD=[["dials","Dials"],["contacts","Contacts"],["apptSet","Appts Set"],["apptKept","Appts Kept"],["apps","Apps Written"],["apv","APV Written",1],["leads","Leads Received",0,1]];
+const REC=[["posts","Social Posts",0,1],["intSched","Interviews Scheduled"],["intComp","Interviews Completed"],["offers","Offers Accepted"],["enroll","License Enrollments"],["rtw","RTWs"]];
+const ALL=[...PROD,...REC].map(([k,l,m,d])=>({k,l,money:!!m,derived:!!d}));
+const ML={};ALL.forEach(m=>ML[m.k]=m);
+const statusChip={on:'<span class="chip on">On Track</span>',close:'<span class="chip close">Close</span>',off:'<span class="chip off">Off Track</span>'};
+const statusColor={on:'var(--green)',close:'var(--amber)',off:'var(--red)'};
+const d2s=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+const today=()=>d2s(new Date());
+
+/* ================= STATE ================= */
+let me=null;        // /api/me payload
+let tab='dash';
+let entryDate=today(), entryFor=null; // entryFor = userId admin is entering for ('' = self)
+let boardPeriod='week';
+let cache={agents:null,promotions:null,settings:null,placed:null,feed:null,entryData:null,goalsFor:null};
+
+/* ================= BOOT / LOGIN ================= */
+async function boot(){
+  try{ me = await GET('/api/me'); renderShell(); }
+  catch(e){ renderLogin(); }
+}
+function renderLogin(msg){
+  document.getElementById('app').innerHTML=`<div class="login-wrap"><div class="login-box">
+    <h1>📈 Agency Activity Tracker</h1><div class="sub">Sign in to log activity and view your progress</div>
+    ${msg?`<div class="chip off" style="margin-bottom:10px">${esc(msg)}</div>`:''}
+    <label>Email</label><input id="li_email" type="email" autocomplete="username">
+    <label>Password</label><input id="li_pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <div style="margin-top:18px"><button class="btn" style="width:100%" onclick="doLogin()">Sign In</button></div>
+  </div></div>`;
+}
+async function doLogin(){
+  try{
+    await POST('/api/login',{email:document.getElementById('li_email').value,password:document.getElementById('li_pw').value});
+    me = await GET('/api/me'); tab = me.user.role==='admin'?'team':'dash'; renderShell();
+  }catch(e){ renderLogin(e.message); }
+}
+async function doLogout(){ await POST('/api/logout'); me=null; renderLogin(); }
+
+/* ================= SHELL ================= */
+function tabs(){
+  return me.user.role==='admin'
+    ? [['team','Team'],['entry','Daily Entry'],['board','Leaderboard'],['agents','Agents'],['placed','Placed Business'],['promos','Promotions'],['settings','Settings'],['account','Account']]
+    : [['dash','My Dashboard'],['entry','Daily Entry'],['level','My Level'],['badges','Badges & PRs'],['board','Leaderboard'],['account','Account']];
+}
+function renderShell(){
+  document.getElementById('app').innerHTML=`
+  <header><div><h1>📈 Agency Activity Tracker</h1></div>
+    <div class="who"><b>${esc(me.user.name)}</b> · ${me.user.role==='admin'?'Admin':me.user.level+'% contract'}<br>
+    <a href="#" style="color:#9fb0d6" onclick="doLogout();return false">Sign out</a></div></header>
+  <nav id="nav"></nav><main id="main"></main>`;
+  renderNav(); render();
+}
+function renderNav(){
+  document.getElementById('nav').innerHTML=tabs().map(([id,l])=>`<button class="${tab===id?'active':''}" onclick="go('${id}')">${l}</button>`).join('');
+}
+async function go(t){ tab=t; if(t==='settings')cache.settings=null; renderNav(); render(); }
+async function refreshMe(){ me = await GET('/api/me'); }
+async function render(){
+  const m=document.getElementById('main');
+  m.innerHTML='<div class="empty">Loading…</div>';
+  try{
+    const views={dash:vDash,entry:vEntry,level:vLevel,badges:vBadges,board:vBoard,account:vAccount,
+                 team:vTeam,agents:vAgents,placed:vPlaced,promos:vPromos,settings:vSettings};
+    m.innerHTML = await views[tab]();
+    if(window.__afterRender){ const f=window.__afterRender; window.__afterRender=null; f(); }
+  }catch(e){ m.innerHTML=`<div class="card empty">⚠️ ${esc(e.message)}</div>`; }
+}
+
+/* ================= SHARED PIECES ================= */
+function goalLines(goalStatus){
+  if(!goalStatus.length) return '<p class="muted" style="font-size:12px">No weekly goals set yet.</p>';
+  return goalStatus.map(g=>{
+    const pct=Math.min(g.actual/g.goal*100,100);
+    return `<div class="metricline"><div class="top"><b>${g.label}</b><span>${fmt(g.actual,g.money)} / ${fmt(g.goal,g.money)} ${statusChip[g.status]||''}</span></div>
+      <div class="bar"><i style="width:${pct}%;background:${statusColor[g.status]||'var(--blue)'}"></i></div></div>`;
+  }).join('');
+}
+function feedHtml(feed){
+  if(!feed.length) return '<p class="muted">No celebrations yet — go earn some! 🏅</p>';
+  return feed.map(f=>`<div class="feed-item"><span>${esc(f.text)} <span class="muted">· ${f.date}</span></span>
+    <a class="btn green small" href="${wa(f.text)}" target="_blank" rel="noopener">Share 💬</a></div>`).join('');
+}
+function celebrate(cels){
+  if(!cels.length) return;
+  const c=cels[0];
+  const div=document.createElement('div');div.className='overlay';
+  div.innerHTML=`<div class="modal"><div class="icb">${c.kind==='pr'?'🎉':c.kind==='promotion'?'🚀':'🏅'}</div>
+    <h2>${c.kind==='pr'?'New Personal Record!':c.kind==='promotion'?'Promotion!':'Badge Earned!'}</h2>
+    <p style="margin:6px 0 16px">${esc(c.text)}</p>
+    <div class="flex" style="justify-content:center">
+      <a class="btn green" href="${wa(c.text)}" target="_blank" rel="noopener">Share to WhatsApp 💬</a>
+      <button class="btn sec" onclick="this.closest('.overlay').remove();celebrate(${JSON.stringify(cels.slice(1)).replace(/"/g,'&quot;')})">
+        ${cels.length>1?'Next ('+(cels.length-1)+' more)':'Close'}</button>
+    </div></div>`;
+  document.body.appendChild(div);
+}
+
+/* ================= AGENT: DASHBOARD ================= */
+async function vDash(){
+  await refreshMe();
+  const s=me.summary, p=me.promo, feed=await GET('/api/feed');
+  const promoCard = p.nextLevel ? `
+    <div class="card" style="margin:0"><div class="spread"><h2>🪜 Pushing for ${p.nextLevel}%</h2><span class="chip neutral">Now: ${me.user.level}%</span></div>
+      <p style="font-size:13px">Standard: <b>${money(p.target)}</b> net placed premium for <b>${p.monthsRequired} consecutive month${p.monthsRequired>1?'s':''}</b>
+      ${p.sling?` · Slingshot: <b>${money(p.sling.vol)}</b> in <b>1 month</b>`:''}</p>
+      <div class="metricline" style="margin-top:8px"><div class="top"><b>Consecutive months (current run)</b><span>${p.currentRun} / ${p.monthsRequired}</span></div>
+      <div class="bar"><i style="width:${Math.min(p.currentRun/p.monthsRequired*100,100)}%"></i></div></div>
+      ${p.eligible?'<span class="chip on">Requirements met — pending admin approval! 🎉</span>':''}
+      <p class="note">Details on the My Level tab.</p></div>`
+    : `<div class="card" style="margin:0"><h2>🪜 Level</h2><p>${esc(p.note||'')}</p></div>`;
+  return `<div class="grid g2">
+    <div class="card" style="margin:0"><div class="spread"><h2>This Week (from ${s.weekStart})</h2>
+      <span class="chip gold">${s.points.toLocaleString()} pts</span></div>${goalLines(s.goalStatus)}
+      <button class="btn small sec" style="margin-top:6px" onclick="editGoals(null)">Edit weekly goals</button></div>
+    ${promoCard}</div>
+  <div class="card"><h2>Week Totals</h2><div class="statgrid">${ALL.map(m=>`<div class="stat"><div class="lbl">${m.l}</div><div class="big">${fmt(me.summary.week[m.k],m.money)}</div></div>`).join('')}</div></div>
+  <div class="card"><h2>🎊 Team Celebration Feed</h2>${feedHtml(feed)}</div>`;
+}
+
+/* ================= GOALS (inline editor) ================= */
+async function editGoals(userId){
+  const goals = await GET('/api/goals'+(userId?'?userId='+userId:''));
+  const div=document.createElement('div');div.className='overlay';
+  div.innerHTML=`<div class="modal" style="max-width:640px;text-align:left"><h2>Weekly Goals${userId?' (agent)':''}</h2>
+    <p class="note">On-track status compares week-to-date actuals against pace (goal × portion of Mon–Fri elapsed).</p>
+    <div class="numgrid" style="margin-top:10px">${ALL.map(m=>`<div><label>${m.l}${m.money?' ($)':''}</label>
+      <input type="number" min="0" id="gg_${m.k}" value="${goals[m.k]??''}" placeholder="0"></div>`).join('')}</div>
+    <div class="flex" style="margin-top:16px;justify-content:flex-end">
+      <button class="btn sec" onclick="this.closest('.overlay').remove()">Cancel</button>
+      <button class="btn" onclick="saveGoalsModal(${userId||'null'})">Save Goals</button></div></div>`;
+  document.body.appendChild(div);
+}
+async function saveGoalsModal(userId){
+  const g={};ALL.forEach(m=>{const n=+document.getElementById('gg_'+m.k).value||0;if(n)g[m.k]=n;});
+  await PUT('/api/goals'+(userId?'?userId='+userId:''),{goals:g, userId:userId||undefined});
+  document.querySelector('.overlay').remove();toast('Goals saved ✔');render();
+}
+
+/* ================= DAILY ENTRY ================= */
+async function vEntry(){
+  const isAdmin = me.user.role==='admin';
+  if(isAdmin && !cache.agents) cache.agents = await GET('/api/agents');
+  if(isAdmin && entryFor===null) entryFor = cache.agents.length?cache.agents[0].id:null;
+  const uid = isAdmin?entryFor:me.user.id;
+  if(!uid) return '<div class="card empty">Add agents first (Agents tab).</div>';
+  const rows = await GET(`/api/entries?from=${entryDate}&to=${entryDate}${isAdmin?'&userId='+uid:''}`);
+  const e = rows.length?rows[0].data:{};
+  const saved = rows.length>0;
+  const st = me.settings || (await GET('/api/settings'));
+  const num=(k)=>`<div><label>${ML[k].l}${ML[k].money?' ($)':''}</label><input type="number" min="0" step="${ML[k].money?'0.01':'1'}" id="f_${k}" value="${e[k]??''}" placeholder="0"></div>`;
+  return `<div class="card"><div class="row">
+      ${isAdmin?`<div><label>Agent</label><select onchange="entryFor=+this.value;render()">${cache.agents.map(a=>`<option value="${a.id}" ${a.id===entryFor?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>`:''}
+      <div><label>Date</label><input type="date" value="${entryDate}" onchange="entryDate=this.value;render()" style="max-width:180px"></div>
+      ${saved?'<div><span class="chip neutral">Editing saved entry</span></div>':''}
+    </div>
+    <div class="section-title">Production</div>
+    <div class="numgrid">${['dials','contacts','apptSet','apptKept','apps','apv'].map(num).join('')}</div>
+    <div class="section-title">Leads Received (by type)</div>
+    <div class="numgrid">${st.leadTypes.map((t,i)=>`<div><label>${esc(t)}</label><input type="number" min="0" id="lead_${i}" value="${(e.leadsByType||{})[t]??''}" placeholder="0"></div>`).join('')}</div>
+    <div class="section-title">Recruiting — Social Posts (by platform)</div>
+    <div class="numgrid">${st.platforms.map((p,i)=>`<div><label>${esc(p)}</label><input type="number" min="0" id="post_${i}" value="${(e.postsByPlatform||{})[p]??''}" placeholder="0"></div>`).join('')}</div>
+    <div class="section-title">Recruiting Activity</div>
+    <div class="numgrid">${['intSched','intComp','offers','enroll','rtw'].map(num).join('')}</div>
+    <div style="margin-top:16px" class="flex">
+      <button class="btn" onclick="saveEntry(${uid},${isAdmin})">Save Entry</button>
+      ${saved?`<button class="btn sec" onclick="deleteEntry(${uid},${isAdmin})">Delete Entry</button>`:''}
+    </div></div>`;
+}
+async function saveEntry(uid,isAdmin){
+  const st = me.settings || (await GET('/api/settings'));
+  const v=k=>+document.getElementById('f_'+k).value||0;
+  const data={dials:v('dials'),contacts:v('contacts'),apptSet:v('apptSet'),apptKept:v('apptKept'),apps:v('apps'),apv:v('apv'),
+    intSched:v('intSched'),intComp:v('intComp'),offers:v('offers'),enroll:v('enroll'),rtw:v('rtw'),leadsByType:{},postsByPlatform:{}};
+  st.leadTypes.forEach((t,i)=>{const n=+document.getElementById('lead_'+i).value||0;if(n)data.leadsByType[t]=n;});
+  st.platforms.forEach((p,i)=>{const n=+document.getElementById('post_'+i).value||0;if(n)data.postsByPlatform[p]=n;});
+  const r=await POST('/api/entry',{date:entryDate,data,userId:isAdmin?uid:undefined});
+  toast('Entry saved ✔'); render();
+  if(r.celebrations&&r.celebrations.length) celebrate(r.celebrations);
+}
+async function deleteEntry(uid,isAdmin){
+  if(!confirm('Delete this entry?'))return;
+  await DEL(`/api/entry?date=${entryDate}${isAdmin?'&userId='+uid:''}`);toast('Deleted');render();
+}
+
+/* ================= AGENT: MY LEVEL ================= */
+async function vLevel(){
+  await refreshMe();
+  const p=me.promo, lvl=me.user.level;
+  const ladder=[80,85,90,95,100,105,110,115,120,125,130].map(L=>{
+    const cls=L===lvl?'current':L===p.nextLevel?'next':L<lvl?'done':'';
+    const tag=L===lvl?'← You are here':L===p.nextLevel?'← Pushing for this!':'';
+    return `<div class="rung ${cls}"><span class="lv">${L}</span><span>${L===80?'New Agent':''}</span><b style="margin-left:auto;font-size:12px">${tag}</b></div>`;
+  }).join('');
+  let detail='';
+  if(p.nextLevel){
+    const boxes=(p.monthly||[]).map(x=>`<div class="mbox ${x.slingHit?'sling':x.hit?'hit':''}"><b>${money(x.premium)}</b>${x.month}${x.slingHit?'<br>⚡ Slingshot!':x.hit?'<br>✔ Qualifying':''}</div>`).join('');
+    detail=`<div class="card" style="margin:0"><h2>Path to ${p.nextLevel}%</h2>
+      <p style="font-size:13px;margin-bottom:6px">Standard: <b>${money(p.target)}</b> net placed premium, <b>${p.monthsRequired} consecutive month${p.monthsRequired>1?'s':''}</b>.
+      ${p.sling?`<br>⚡ <b>Slingshot:</b> ${money(p.sling.vol)} in a single month gets you there in 1 month.`:''}</p>
+      <div class="metricline"><div class="top"><b>Current consecutive run</b><span>${p.currentRun} / ${p.monthsRequired} months</span></div>
+        <div class="bar"><i style="width:${Math.min(p.currentRun/p.monthsRequired*100,100)}%"></i></div></div>
+      ${p.eligible?`<span class="chip on">Requirements met via ${p.via==='slingshot'?'Slingshot ⚡':'standard track'} — pending admin approval 🎉</span>`:''}
+      <h3>Monthly Net Placed Premium (since ${p.startYM})</h3>
+      ${boxes||'<p class="muted">No placed-business reports uploaded for you yet.</p>'}
+      <p class="note">Promotions also require: $150+ premium per lead each qualifying month, 60% 90-day rolling placement average, max $7,500 credit per sale, and no outstanding debt. Your admin verifies these at approval.</p></div>`;
+  } else detail=`<div class="card" style="margin:0"><h2>Next Level</h2><p>${esc(p.note||'')}</p></div>`;
+  const hist=(me.promotions||[]).map(x=>`<tr><td>${x.date}</td><td>${x.from_level}% → <b>${x.to_level}%</b></td><td>${x.type==='slingshot'?'⚡ Slingshot':'Standard'}</td></tr>`).join('');
+  return `<div class="grid g2">
+    <div class="card" style="margin:0"><h2>Contract Ladder</h2><div class="ladder">${ladder}</div></div>
+    <div>${detail}
+    <div class="card" style="margin-top:14px"><h2>Promotion History</h2>
+      ${hist?`<table><tr><th>Date</th><th>Promotion</th><th>Track</th></tr>${hist}</table>`:'<p class="muted">No promotions yet — your first one is waiting!</p>'}</div></div></div>`;
+}
+
+/* ================= AGENT: BADGES & PRs ================= */
+async function vBadges(){
+  await refreshMe();
+  const earned=me.badges.filter(b=>b.date), locked=me.badges.filter(b=>!b.date);
+  const tile=b=>`<div class="badge-tile ${b.date?'':'locked'}"><div class="ic">${b.ic}</div>
+    <div style="flex:1"><div class="nm">${b.nm}</div><div class="ds">${b.ds}</div>
+    ${b.date?`<div class="ds" style="color:var(--green);font-weight:700">Earned ${b.date}</div>`:''}</div>
+    ${b.date?`<a class="btn green small" target="_blank" rel="noopener" href="${wa('🏅 '+me.user.name+' earned the "'+b.nm+'" badge — '+b.ds+'!')}">💬</a>`:''}</div>`;
+  const prRows=me.prs.map(r=>`<tr><td><b>${r.label}</b></td><td>${fmt(r.best,r.money)}</td><td>${r.date||''}</td>
+    <td><a class="btn green small" target="_blank" rel="noopener" href="${wa('🎉 '+me.user.name+"'s personal best: "+fmt(r.best,r.money)+' '+r.label+' in one day!')}">Share 💬</a></td></tr>`).join('');
+  return `<div class="card"><div class="spread"><h2>🏅 Badges</h2><span class="chip gold">${earned.length} / ${me.badges.length} earned</span></div>
+    <div class="grid g3" style="margin-top:10px">${[...earned,...locked].map(tile).join('')}</div></div>
+  <div class="card"><h2>📈 Personal Records (best single day)</h2>
+    ${prRows?`<table><tr><th>Metric</th><th>Best Day</th><th>Date</th><th></th></tr>${prRows}</table>`:'<p class="muted">Log some activity to start setting records!</p>'}</div>`;
+}
+
+/* ================= LEADERBOARD ================= */
+async function vBoard(){
+  const data=await GET('/api/leaderboard?period='+boardPeriod);
+  const medals=['🥇','🥈','🥉'];
+  const rows=data.rows.map((r,i)=>`<tr ${r.id===me.user.id?'style="background:var(--blue-soft)"':''}>
+    <td class="medal">${medals[i]||(i+1)}</td><td><b>${esc(r.name)}</b> <span class="chip neutral">${r.level}%</span><br>
+    <span class="muted" style="font-size:11px">${r.badgeCount} badges</span></td>
+    <td>${r.dials.toLocaleString()}</td><td>${r.apptKept.toLocaleString()}</td><td>${r.apps.toLocaleString()}</td>
+    <td>${money(r.apv)}</td><td>${r.intComp.toLocaleString()}</td><td>${r.rtw.toLocaleString()}</td>
+    <td><b>${r.points.toLocaleString()}</b></td></tr>`).join('');
+  return `<div class="card"><div class="spread"><h2>🏁 Leaderboard — ${data.label}</h2>
+    <select onchange="boardPeriod=this.value;render()" style="max-width:160px">
+      ${[['week','This Week'],['lastweek','Last Week'],['month','This Month'],['all','All Time']].map(([v,l])=>`<option value="${v}" ${boardPeriod===v?'selected':''}>${l}</option>`).join('')}
+    </select></div>
+    <table style="margin-top:10px"><tr><th></th><th>Agent</th><th>Dials</th><th>Appts Kept</th><th>Apps</th><th>APV</th><th>Interviews</th><th>RTWs</th><th>Points</th></tr>
+    ${rows||'<tr><td colspan="9" class="muted">No agents yet.</td></tr>'}</table>
+    <p class="note">Points are weighted activity. APV earns points per $100.</p></div>`;
+}
+
+/* ================= ACCOUNT ================= */
+async function vAccount(){
+  return `<div class="card" style="max-width:420px"><h2>🔐 Change Password</h2>
+    <label>Current password</label><input type="password" id="pw_old">
+    <label>New password (6+ chars)</label><input type="password" id="pw_new">
+    <div style="margin-top:14px"><button class="btn" onclick="changePw()">Update Password</button></div></div>`;
+}
+async function changePw(){
+  try{
+    await PUT('/api/me/password',{oldPassword:document.getElementById('pw_old').value,newPassword:document.getElementById('pw_new').value});
+    toast('Password updated ✔');render();
+  }catch(e){toast(e.message);}
+}
+
+/* ================= ADMIN: TEAM ================= */
+async function vTeam(){
+  cache.agents=await GET('/api/agents');
+  const feed=await GET('/api/feed');
+  if(!cache.agents.length) return `<div class="card empty"><h2>No agents yet</h2><p>Add your team on the Agents tab.</p>
+    <button class="btn" style="margin-top:12px" onclick="go('agents')">Go to Agents</button></div>`;
+  const cards=cache.agents.filter(a=>a.active).map(a=>{
+    const on=a.goalStatus.filter(g=>g.status==='on').length, total=a.goalStatus.length;
+    const overall=!total?'<span class="chip neutral">No goals</span>':(on===total?statusChip.on:(on>=total*0.5?statusChip.close:statusChip.off));
+    return `<div class="card" style="margin:0"><div class="spread"><b>${esc(a.name)}</b>${overall}</div>
+      <div class="muted" style="font-size:11.5px;margin:2px 0 10px">${a.level}% contract · ${a.badgeCount} badges · ${a.points.toLocaleString()} pts this wk
+      ${a.promo&&a.promo.eligible?' · <span class="chip on">PROMO READY</span>':''}</div>
+      ${goalLines(a.goalStatus)}
+      <div class="flex" style="margin-top:8px"><button class="btn small sec" onclick="editGoals(${a.id})">Goals</button></div></div>`;
+  }).join('');
+  const w={};ALL.forEach(m=>w[m.k]=cache.agents.filter(a=>a.active).reduce((s,a)=>s+(a.week[m.k]||0),0));
+  return `<div class="grid g3">${cards}</div>
+    <div class="card" style="margin-top:14px"><h2>Team Totals — This Week</h2>
+    <div class="statgrid">${ALL.map(m=>`<div class="stat"><div class="lbl">${m.l}</div><div class="big">${fmt(w[m.k],m.money)}</div></div>`).join('')}</div></div>
+    <div class="card"><h2>🎊 Celebration Feed</h2>${feedHtml(feed)}</div>`;
+}
+
+/* ================= ADMIN: AGENTS ================= */
+async function vAgents(){
+  cache.agents=await GET('/api/agents');
+  const levels=[80,85,90,95,100,105,110,115,120,125,130];
+  const rows=cache.agents.map(a=>`<tr><td><b>${esc(a.name)}</b><br><span class="muted" style="font-size:11px">${esc(a.email)}</span></td>
+    <td><select onchange="setLevel(${a.id},this.value)" style="width:90px">${levels.map(L=>`<option ${L===a.level?'selected':''}>${L}</option>`).join('')}</select>
+      <div class="muted" style="font-size:10.5px">since ${a.levelEffective}</div></td>
+    <td>${a.active?'<span class="chip on">Active</span>':'<span class="chip off">Inactive</span>'}</td>
+    <td class="flex">
+      <button class="btn small sec" onclick="editGoals(${a.id})">Goals</button>
+      <button class="btn small sec" onclick="resetPw(${a.id},'${esc(a.name)}')">Reset PW</button>
+      <button class="btn small sec" onclick="toggleAgent(${a.id},${a.active?0:1})">${a.active?'Deactivate':'Reactivate'}</button>
+    </td></tr>`).join('');
+  return `<div class="card"><h2>➕ Add Agent</h2><div class="row">
+      <div><label>Full name</label><input id="na_name"></div>
+      <div><label>Email (their login)</label><input id="na_email" type="email"></div>
+      <div><label>Temp password</label><input id="na_pw" value="welcome${String(Date.now()).slice(-4)}"></div>
+      <div><label>Starting level</label><select id="na_level">${[80,85,90,95,100,105,110,115,120,125,130].map(L=>`<option>${L}</option>`).join('')}</select></div>
+      <div><label>Level effective since</label><input type="date" id="na_eff" value="${today()}"></div>
+      <div><button class="btn" onclick="addAgent()">Add Agent</button></div></div>
+    <p class="note">Agents who aren't new keep their current contract level — promotion tracking only counts placed premium from the "effective since" date forward (incremental per level).</p></div>
+  <div class="card"><h2>👥 Roster</h2>
+    ${rows?`<table><tr><th>Agent</th><th>Contract Level</th><th>Status</th><th>Actions</th></tr>${rows}</table>`:'<p class="muted">No agents yet.</p>'}</div>`;
+}
+async function addAgent(){
+  const g=id=>document.getElementById(id).value;
+  try{
+    await POST('/api/agents',{name:g('na_name').trim(),email:g('na_email').trim(),password:g('na_pw'),level:+g('na_level'),effective:g('na_eff')});
+    toast('Agent added ✔ Give them their email + temp password.');render();
+  }catch(e){toast(e.message);}
+}
+async function setLevel(id,level){
+  const eff=prompt('Level effective date (YYYY-MM-DD)? Placed premium from this date counts toward the NEXT level.',today());
+  if(!eff)return render();
+  await PATCH('/api/agents/'+id,{level:+level,effective:eff});toast('Level updated');render();
+}
+async function resetPw(id,name){
+  const pw=prompt('New temporary password for '+name+':','welcome'+String(Date.now()).slice(-4));
+  if(!pw)return; await PATCH('/api/agents/'+id,{password:pw});toast('Password reset ✔');
+}
+async function toggleAgent(id,active){ await PATCH('/api/agents/'+id,{active:!!active});render(); }
+
+/* ================= ADMIN: PLACED BUSINESS ================= */
+function parseCSV(text){
+  return text.split(/\r?\n/).filter(l=>l.trim()).map(l=>{
+    const out=[];let cur='',q=false;
+    for(const ch of l){ if(ch==='"'){q=!q;continue;} if(ch===','&&!q){out.push(cur);cur='';continue;} cur+=ch; }
+    out.push(cur);return out.map(c=>c.trim());
+  });
+}
+async function vPlaced(){
+  cache.placed=await GET('/api/placed');
+  if(!cache.agents)cache.agents=await GET('/api/agents');
+  const months=[...new Set(cache.placed.map(r=>r.month))].sort().reverse();
+  const tables=await Promise.all(months.map(async ym=>{
+    const rows=await Promise.all(cache.placed.filter(r=>r.month===ym).map(async r=>{
+      const rep=await GET(`/api/report?userId=${r.user_id}&month=${ym}`);
+      const rate=rep.placementRate;
+      const chip=rate==null?'—':`<span class="chip ${rate>=0.8?'on':rate>=0.6?'close':'off'}">${(rate*100).toFixed(0)}%</span>`;
+      return `<tr><td><b>${esc(r.name)}</b></td><td>${money(rep.writtenApv)}</td><td>${money(r.premium)}</td><td>${r.apps}</td><td>${chip}</td>
+        <td><button class="btn small sec" onclick="delPlaced(${r.user_id},'${ym}')">✕</button></td></tr>`;
+    }));
+    return `<div class="card"><h2>${ym}</h2><table><tr><th>Agent</th><th>APV Written</th><th>Net Placed Premium</th><th>Placed Apps</th><th>Placement Rate</th><th></th></tr>${rows.join('')}</table></div>`;
+  }));
+  return `<div class="card"><h2>📥 Upload Monthly Placed-Business Report</h2>
+    <p class="note">CSV columns: <b>Agent Email (or exact Name), Month (YYYY-MM), Net Placed Premium, Placed Apps</b>. Re-uploading a month replaces prior numbers. Placed premium drives promotion qualification.</p>
+    <div class="flex" style="margin-top:10px">
+      <input type="file" id="csvFile" accept=".csv,text/csv" style="max-width:280px">
+      <button class="btn" onclick="uploadCSV()">Import CSV</button>
+      <button class="btn sec" onclick="downloadTemplate()">Download Template</button></div>
+    <h3>Or add manually</h3>
+    <div class="row">
+      <div><label>Agent</label><select id="mp_agent">${cache.agents.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+      <div><label>Month</label><input type="month" id="mp_month" value="${today().slice(0,7)}"></div>
+      <div><label>Net Placed Premium ($)</label><input type="number" min="0" id="mp_prem"></div>
+      <div><label>Placed Apps</label><input type="number" min="0" id="mp_apps"></div>
+      <div><button class="btn" onclick="manualPlaced()">Add</button></div></div></div>
+  ${tables.join('')||'<div class="card empty">No placed business recorded yet.</div>'}`;
+}
+async function uploadCSV(){
+  const f=document.getElementById('csvFile').files[0];
+  if(!f)return toast('Choose a CSV file first');
+  const text=await f.text();
+  const rows=parseCSV(text);let start=/agent/i.test(rows[0][0])?1:0;
+  const payload=rows.slice(start).filter(r=>r[0]).map(r=>({
+    [r[0].includes('@')?'email':'name']:r[0], month:r[1], premium:r[2], apps:r[3]||0}));
+  const res=await POST('/api/placed',{rows:payload});
+  toast(`Imported ${res.ok} record(s)`+(res.skipped.length?` · ${res.skipped.length} skipped`:''));
+  if(res.skipped.length)setTimeout(()=>alert('Skipped (no matching agent / bad month):\n'+res.skipped.join('\n')),200);
+  render();
+}
+async function manualPlaced(){
+  await POST('/api/placed',{rows:[{userId:+document.getElementById('mp_agent').value,
+    month:document.getElementById('mp_month').value,
+    premium:document.getElementById('mp_prem').value||0,
+    apps:document.getElementById('mp_apps').value||0}]});
+  toast('Saved ✔');render();
+}
+async function delPlaced(uid,ym){ await DEL(`/api/placed?userId=${uid}&month=${ym}`);render(); }
+function downloadTemplate(){
+  const csv='Agent Email,Month,Net Placed Premium,Placed Apps\n'+cache.agents.map(a=>`${a.email},${today().slice(0,7)},0,0`).join('\n');
+  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  const x=document.createElement('a');x.href=u;x.download='placed-business-template.csv';x.click();URL.revokeObjectURL(u);
+}
+
+/* ================= ADMIN: PROMOTIONS ================= */
+async function vPromos(){
+  const data=await GET('/api/promotions');
+  const pend=data.pending.map(p=>{
+    const checks=data.guardrails.map((g,i)=>`<label style="display:flex;gap:8px;align-items:center;font-weight:400;color:var(--ink);font-size:13px;margin:4px 0">
+      <input type="checkbox" class="gr_${p.id}" style="width:auto" onchange="updApprove(${p.id})"> ${esc(g)}</label>`).join('');
+    const boxes=(p.promo.monthly||[]).filter(x=>x.hit||x.slingHit).map(x=>`<div class="mbox ${x.slingHit?'sling':'hit'}"><b>${money(x.premium)}</b>${x.month}</div>`).join('');
+    return `<div class="card"><div class="spread"><h2>${esc(p.name)} — ${p.level}% → ${p.promo.nextLevel}%</h2>
+      <span class="chip ${p.promo.via==='slingshot'?'gold':'on'}">${p.promo.via==='slingshot'?'⚡ Slingshot':'Standard track'}</span></div>
+      <p style="font-size:13px">Qualifying months:</p>${boxes}
+      <h3>Guardrail checklist (verify before approving)</h3>${checks}
+      <div style="margin-top:10px"><button class="btn" id="ap_${p.id}" disabled onclick="approvePromo(${p.id})">Approve Promotion 🚀</button></div></div>`;
+  }).join('');
+  const hist=data.history.map(h=>`<tr><td>${h.date}</td><td><b>${esc(h.name)}</b></td><td>${h.from_level}% → ${h.to_level}%</td><td>${h.type==='slingshot'?'⚡ Slingshot':'Standard'}</td></tr>`).join('');
+  return `${pend||'<div class="card empty">No agents currently meet promotion requirements.</div>'}
+    <div class="card"><h2>Promotion History</h2>
+    ${hist?`<table><tr><th>Date</th><th>Agent</th><th>Promotion</th><th>Track</th></tr>${hist}</table>`:'<p class="muted">None yet.</p>'}</div>`;
+}
+function updApprove(id){
+  const all=[...document.querySelectorAll('.gr_'+id)];
+  document.getElementById('ap_'+id).disabled=!all.every(c=>c.checked);
+}
+async function approvePromo(id){
+  const r=await POST('/api/promotions/approve',{userId:id});
+  toast('Promotion approved 🎉');
+  celebrate([{kind:'promotion',text:r.text}]);
+  render();
+}
+
+/* ================= ADMIN: SETTINGS ================= */
+async function vSettings(){
+  if(!cache.settings) cache.settings=await GET('/api/settings');
+  return settingsHtml(cache.settings);
+}
+function settingsHtml(s){
+  const listEd=(title,key)=>`<h3>${title}</h3>
+    ${s[key].map((t,i)=>`<div class="pill-input"><input value="${esc(t)}" onchange="cache.settings['${key}'][${i}]=this.value">
+      <button class="btn small sec" onclick="cache.settings['${key}'].splice(${i},1);redrawSettings()">✕</button></div>`).join('')}
+    <button class="btn small sec" onclick="cache.settings['${key}'].push('New item');redrawSettings()">+ Add</button>`;
+  const promoRows=s.promoTable.map((r,i)=>`<tr>
+    <td><input type="number" value="${r.level}" style="width:70px" onchange="cache.settings.promoTable[${i}].level=+this.value"></td>
+    <td><input type="number" value="${r.vol}" style="width:110px" onchange="cache.settings.promoTable[${i}].vol=+this.value"></td>
+    <td><input type="number" value="${r.months}" style="width:60px" onchange="cache.settings.promoTable[${i}].months=+this.value"></td>
+    <td>${r.sling?`<input type="number" value="${r.sling.vol}" style="width:110px" onchange="cache.settings.promoTable[${i}].sling.vol=+this.value"> in 1 mo`:'—'}</td>
+    <td><button class="btn small sec" onclick="cache.settings.promoTable.splice(${i},1);redrawSettings()">✕</button></td></tr>`).join('');
+  const weights=ALL.map(m=>`<div><label>${m.l}${m.k==='apv'?' (per $100)':''}</label>
+    <input type="number" min="0" step="0.5" value="${s.weights[m.k]??0}" onchange="cache.settings.weights['${m.k}']=+this.value"></div>`).join('');
+  return `<div class="grid g2">
+    <div class="card" style="margin:0">${listEd('🎯 Lead Types','leadTypes')}</div>
+    <div class="card" style="margin:0">${listEd('📱 Social Platforms','platforms')}</div></div>
+  <div class="card" style="margin-top:14px"><h2>🪜 Promotion Requirements (Pro Track)</h2>
+    <table><tr><th>To Level</th><th>Monthly Volume ($)</th><th>Consecutive Months</th><th>⚡ Slingshot</th><th></th></tr>${promoRows}</table>
+    <p class="note">130 requires the Owner Track ($225k agency volume + 45 writers) — handle manually by setting the agent's level on the Agents tab.</p></div>
+  <div class="card"><h2>⚖️ Leaderboard Point Weights</h2><div class="numgrid">${weights}</div></div>
+  <div class="card"><h2>✅ Promotion Guardrail Checklist</h2>
+    ${s.guardrails.map((g,i)=>`<div class="pill-input"><input value="${esc(g)}" onchange="cache.settings.guardrails[${i}]=this.value">
+      <button class="btn small sec" onclick="cache.settings.guardrails.splice(${i},1);redrawSettings()">✕</button></div>`).join('')}
+    <button class="btn small sec" onclick="cache.settings.guardrails.push('New requirement');redrawSettings()">+ Add</button></div>
+  <div class="card"><button class="btn" onclick="saveSettings()">Save All Settings</button></div>`;
+}
+function redrawSettings(){ document.getElementById('main').innerHTML=settingsHtml(cache.settings); }
+async function saveSettings(){ await PUT('/api/settings',cache.settings); cache.settings=null; toast('Settings saved ✔'); render(); }
+
+window.addEventListener('DOMContentLoaded',boot);
+</script>
+</body>
+</html>
